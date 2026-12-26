@@ -59,7 +59,17 @@ async function ffmpeg() {
   } else {
     // BtbN's static GPL builds (include libass) for Windows and Linux.
     const name = IS_WIN ? 'ffmpeg-master-latest-win64-gpl.zip' : ARCH === 'arm64' ? 'ffmpeg-master-latest-linuxarm64-gpl.tar.xz' : 'ffmpeg-master-latest-linux64-gpl.tar.xz';
-    const a = await download(`https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/${name}`, path.join(TMP, name));
+    // "latest" is rebuilt daily and its files briefly disappear during the rebuild, so look for the newest release
+    // that actually has the file (GitHub API), falling back to "latest".
+    const urls = [];
+    try {
+      const rels = JSON.parse(fs.readFileSync(await download('https://api.github.com/repos/BtbN/FFmpeg-Builds/releases?per_page=8', path.join(TMP, 'btbn.json')), 'utf8'));
+      for (const r of rels) { const as = (r.assets || []).find((x) => x.name === name || x.name.replace(/-\d{4}-\d\d-\d\d-\d\d-\d\d/, '') === name); if (as) urls.push(as.browser_download_url); }
+    } catch (e) { log('release list unavailable:', e.message); }
+    urls.push(`https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/${name}`);
+    let a = null;
+    for (const u of urls) { try { a = await download(u, path.join(TMP, name)); break; } catch (e) { log('skip', e.message); } }
+    if (!a) throw new Error('Could not download ffmpeg (' + name + ')');
     const d = path.join(TMP, 'ff'); untar(a, d);
     for (const tool of ['ffmpeg']) { const f = findFile(d, exe(tool)); fs.copyFileSync(f, path.join(bin, exe(tool))); if (!IS_WIN) fs.chmodSync(path.join(bin, exe(tool)), 0o755); }
   }

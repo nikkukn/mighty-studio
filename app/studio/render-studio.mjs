@@ -14,7 +14,7 @@ import { prepareSentence, generateMusic, generateMusicArc, generateSfx, buildSfx
 import { splitSentences, synthesise, speakable, spokenPair, mergeTimedWords, LANGS, langOfVoice, defaultVoice, scriptFont } from './lib/speech.mjs';
 import { wordTimes, chunkWords } from '../lib/v3/captions.mjs';
 import { makeMeasurer } from './lib/measure.mjs';
-import { fontWidth, libassInkWidth } from './lib/textwidth.mjs';
+import { fontWidth, libassInkWidth, fontsDirFor } from './lib/textwidth.mjs';
 import { findFfmpeg, NO_LIBASS } from './lib/ffbin.mjs';
 import { animateScenes, assEvent } from './lib/anim.mjs';
 import { defaults, resolveAt, estimateWords, recolorSource, backgroundSvg, assLines, SLUG, norm } from './lib/project.mjs';
@@ -230,8 +230,8 @@ async function main() {
     '-c:v', 'libx264', '-preset', process.env.MM_PRESET || (fast ? 'veryfast' : 'medium'), '-crf', fast ? '24' : '19', '-pix_fmt', 'yuv420p', '-threads', '4',
     '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', video], { encoding: 'utf8', cwd: encCwd });
   // The ass filter with complex shaping draws Hindi vowel signs in the right order (the subtitles filter scrambles मिलने into मलिने).
-  let r = encode(`ass=filename=${q(rel(assFile))}:fontsdir=${q(rel(fontsDir) || '.')}:shaping=complex`);
-  if (r.status !== 0) { console.log('  ass filter failed, trying the subtitles filter: ' + (r.stderr || '').split('\n').filter(Boolean).slice(-1)[0]); r = encode(`subtitles=filename=${q(rel(assFile))}:fontsdir=${q(rel(fontsDir) || '.')}`); }
+  let r = encode(`ass=filename=${q(rel(assFile))}:fontsdir=${q(fontsDirFor(encCwd, fontsDir))}:shaping=complex`);
+  if (r.status !== 0) { console.log('  ass filter failed, trying the subtitles filter: ' + (r.stderr || '').split('\n').filter(Boolean).slice(-1)[0]); r = encode(`subtitles=filename=${q(rel(assFile))}:fontsdir=${q(fontsDirFor(encCwd, fontsDir))}`); }
   if (r.status !== 0 && /No such filter|Filter not found|Unknown filter/i.test(r.stderr || '')) throw new Error(NO_LIBASS);
   if (r.status !== 0) throw new Error('ffmpeg encode failed: ' + (r.stderr || '').slice(-600));
 

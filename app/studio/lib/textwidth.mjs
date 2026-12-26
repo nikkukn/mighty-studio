@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
+import { readdirSync, copyFileSync } from 'node:fs';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -26,6 +27,16 @@ export function fontWidth(text, fontFile, size) {
   return f.getAdvanceWidth(String(text), size, { kerning: true });
 }
 
+// A fontsdir value ffmpeg can parse when run from `cwd`: a relative path, or (Windows drive letters, another drive)
+// a "fonts" folder next to the subtitle file holding copies of the font files.
+export function fontsDirFor(cwd, fontsDir) {
+  const rel = path.relative(cwd, fontsDir);
+  if (rel && !/^[a-z]:/i.test(rel) && !rel.includes(':')) return rel.replace(/\\/g, '/');
+  if (!rel) return '.';
+  const local = path.join(cwd, 'fonts'); mkdirSync(local, { recursive: true });
+  for (const f of readdirSync(fontsDir)) if (/\.(ttf|otf|ttc)$/i.test(f) && !existsSync(path.join(local, f))) copyFileSync(path.join(fontsDir, f), path.join(local, f));
+  return 'fonts';
+}
 const ffmpegBin = () => process.env.MM_FFMPEG_LIBASS || process.env.MM_FFMPEG || 'ffmpeg';
 // Ink width in pixels of `text` drawn by libass (the same renderer the encoder uses).
 export function libassInkWidth(text, fontName, fontsDir, size, { canvasW = 2400, canvasH = Math.max(200, Math.round(size * 3)) } = {}) {
@@ -37,9 +48,9 @@ export function libassInkWidth(text, fontName, fontsDir, size, { canvasW = 2400,
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
     `Dialogue: 0,0:00:00.00,0:00:01.00,M,,0,0,0,,{\\pos(20,${Math.round(size * 0.5)})}${text}`].join('\n'));
   // Relative paths (cwd = the .ass folder): Windows drive letters would break the filter options.
-  const fd = path.relative(dir, fontsDir); const fdir = fd && !/^[a-z]:/i.test(fd) ? fd : fontsDir;
+  const fdir = fontsDirFor(dir, fontsDir);
   const r = spawnSync(ffmpegBin(), ['-v', 'error', '-f', 'lavfi', '-i', `color=black:s=${canvasW}x${canvasH}:d=1`,
-    '-vf', `ass=filename='${path.basename(ass)}':fontsdir='${fdir.replace(/\\/g, '/')}':shaping=complex`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
+    '-vf', `ass=filename='${path.basename(ass)}':fontsdir='${fdir}':shaping=complex`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
   { cwd: dir, maxBuffer: canvasW * canvasH + 1024 });
   if (r.status !== 0 || !r.stdout || r.stdout.length < canvasW * canvasH) throw new Error('libass measure failed: ' + String(r.stderr || '').slice(-200));
   const px = r.stdout; let minX = canvasW, maxX = -1;

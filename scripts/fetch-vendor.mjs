@@ -26,11 +26,21 @@ async function download(url, file) {
   log('download', url);
   const headers = { 'user-agent': 'mighty-studio-build' };
   if (process.env.GITHUB_TOKEN && /api\.github\.com/.test(url)) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const res = await fetch(url, { headers, redirect: 'follow' });
-  if (!res.ok) throw new Error(`Download failed ${res.status}: ${url}`);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-  return file;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url, { headers, redirect: 'follow' });
+      if (res.status === 404) throw Object.assign(new Error(`Download failed 404: ${url}`), { final: true });
+      if (!res.ok) throw new Error(`Download failed ${res.status}: ${url}`);
+      const buf = Buffer.from(await res.arrayBuffer());
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file + '.part', buf); fs.renameSync(file + '.part', file);
+      return file;
+    } catch (e) {
+      if (e.final || attempt >= 4) throw e;
+      log(`retry ${attempt} after: ${e.cause?.message || e.message}`);
+      await new Promise((r) => setTimeout(r, 3000 * attempt));
+    }
+  }
 }
 // tar is built into Windows 10+, macOS and Linux and unpacks .zip, .tar.gz and .tar.xz alike.
 const untar = (archive, dest) => { fs.mkdirSync(dest, { recursive: true }); execFileSync('tar', ['-xf', archive, '-C', dest], { stdio: 'inherit' }); };

@@ -107,10 +107,13 @@ async function python() {
     // Copy, not rename: the temp folder can be on another drive (Windows runners use C: and D:).
     fs.cpSync(path.join(d, 'python'), dir, { recursive: true, verbatimSymlinks: true });
   }
+  const CHECK = 'import kokoro_onnx, soundfile, onnxruntime; from piper import PiperVoice; print("voice engines OK")';
+  // A cached, already-trimmed Python (pip removed) is reused as it is when the voice engines import.
+  if (spawnSync(py, ['-c', CHECK], { encoding: 'utf8' }).status === 0) return log('bundled Python with voice engines already present');
   log('installing voice engines into the bundled Python');
   const r = spawnSync(py, ['-m', 'pip', 'install', '--no-warn-script-location', '--disable-pip-version-check', ...PY_PACKAGES], { stdio: 'inherit' });
   if (r.status !== 0) throw new Error('pip install failed');
-  const t = spawnSync(py, ['-c', 'import kokoro_onnx, soundfile, onnxruntime; from piper import PiperVoice; print("voice engines OK")'], { encoding: 'utf8' });
+  const t = spawnSync(py, ['-c', CHECK], { encoding: 'utf8' });
   if (t.status !== 0) throw new Error('Voice engines did not import: ' + t.stderr);
   log(t.stdout.trim());
   // Trim what the app never uses (tests, caches, headers) to keep the installer smaller.

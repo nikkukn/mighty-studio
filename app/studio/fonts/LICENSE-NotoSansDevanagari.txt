@@ -1,0 +1,3 @@
+Noto Sans Devanagari Bold, by the Noto Project Authors (Google).
+Licence: SIL Open Font License 1.1 (https://openfontlicense.org). Free to use, embed in videos and redistribute with this notice.
+Used by the studio on Linux, where no Devanagari system font is installed.

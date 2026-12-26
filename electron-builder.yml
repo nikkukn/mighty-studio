@@ -1,0 +1,55 @@
+# Installers for Windows (.exe), macOS (.dmg, Apple Silicon and Intel) and Linux (.AppImage).
+# The bundled ffmpeg, Python voices and models come from scripts/fetch-vendor.mjs (run first on each system).
+appId: com.mightymistakes.studio
+productName: Mighty Studio
+copyright: Copyright © 2026 Mighty Mistakes
+asar: false            # the studio runs Python scripts and spawns itself as Node, which needs plain files
+directories:
+  output: dist
+  buildResources: build
+files:
+  - package.json
+  - electron/**
+  - app/**
+  - "!app/**/*.pyc"
+  - "!app/studio/setup-parler.sh"
+  - node_modules/**
+afterPack: scripts/after-pack.cjs
+mac:
+  category: public.app-category.video
+  target:
+    - target: dmg
+  icon: build/icon.png
+  identity: null       # not signed with an Apple Developer ID; after-pack.cjs applies a free ad-hoc signature
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  extraResources:
+    - from: vendor/darwin-${arch}
+      to: vendor
+  artifactName: Mighty-Studio-${version}-mac-${arch}.${ext}
+dmg:
+  title: Mighty Studio ${version}
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  extraResources:
+    - from: vendor/win32-x64
+      to: vendor
+  artifactName: Mighty-Studio-${version}-windows-setup.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Mighty Studio
+linux:
+  target: [AppImage]
+  category: AudioVideo
+  icon: build/icon.png
+  extraResources:
+    - from: vendor/linux-${arch}
+      to: vendor
+  artifactName: Mighty-Studio-${version}-linux-${arch}.${ext}
+publish: null

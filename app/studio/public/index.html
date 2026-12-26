@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mighty Studio</title>
+<link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">Mighty <b>Studio</b></div>
+  <input id="title" class="title" value="Untitled" spellcheck="false" aria-label="Project title">
+  <span id="savestate" class="muted"></span>
+  <div class="spacer"></div>
+  <button id="bNew">New</button>
+  <button id="bOpen">Open</button>
+  <button id="bUndo" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="bRedo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+  <button id="bProject">Project settings</button>
+  <span id="aipill" class="pill">AI: checking</span>
+  <button id="bRender" class="primary">Render</button>
+</header>
+<main id="app">
+  <aside id="left">
+    <div class="tabs"><button data-tab="scenes" class="on">Scenes</button><button data-tab="library">Library</button></div>
+    <section id="tab-scenes" class="tab on">
+      <div id="scenes"></div>
+      <div class="row gap"><button id="bAddScene">+ Scene</button><button id="bDupScene">Duplicate</button><button id="bDelScene" class="danger">Delete</button></div>
+      <div class="row gap"><button id="bUpScene">Move up</button><button id="bDownScene">Move down</button></div>
+      <button id="bAutoScene" class="wide">Auto-layout this scene</button>
+      <button id="bAutoAll" class="wide primary">Redesign all scenes</button>
+    </section>
+    <section id="tab-library" class="tab">
+      <input id="libq" placeholder="Search 2,000 drawings (e.g. phone, glass, bed)" spellcheck="false">
+      <div class="row gap"><button id="bMaker" class="wide primary">+ Make a new SVG</button><button id="bUpload" class="wide">+ Add SVG files</button><input type="file" id="upfile" accept=".svg,image/svg+xml" multiple hidden></div>
+      <div class="muted small" style="margin:2px 0 6px">Tip: drop .svg files here to add them.</div>
+      <div id="lib"></div>
+      <div id="libmore" class="muted small"></div>
+    </section>
+  </aside>
+  <section id="center">
+    <div id="stagewrap"><div id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+    <div id="transport">
+      <button id="bPlay">Play scene</button><button id="bPlayAll">Play all</button>
+      <input id="scrub" type="range" min="0" max="100" value="100" step="0.1">
+      <span id="tdisp" class="muted mono">0.0 s</span>
+      <label class="small"><input type="checkbox" id="guides" checked> Guides</label>
+      <span class="muted small hintline">Drag to move · corner to resize · top dot to rotate · arrows nudge · Del deletes · Ctrl+D duplicates</span>
+    </div>
+  </section>
+  <aside id="right"><div id="inspector"></div></aside>
+</main>
+<div id="modal" class="modal hidden"><div class="sheet"><div id="modalbody"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="/public/app.js"></script>
+</body>
+</html>

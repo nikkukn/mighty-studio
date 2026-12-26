@@ -1,0 +1,244 @@
+{
+ "studio": 1,
+ "title": "Smoke test",
+ "timing": "narration",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "music": "pad",
+ "video": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30
+ },
+ "background": {
+  "type": "gradient",
+  "from": "#1e1e23",
+  "to": "#0a0a0c"
+ },
+ "captions": {
+  "on": true,
+  "y": 1306,
+  "size": 74
+ },
+ "targetLength": 30,
+ "scenes": [
+  {
+   "id": "se48s53",
+   "label": "THE QUESTION",
+   "narration": "Fill a glass to the brim with ice and water. Will it overflow as the ice melts?",
+   "duration": 5.06,
+   "transition": null,
+   "camera": {
+    "type": "push",
+    "from": 1,
+    "to": 1.06
+   },
+   "background": {
+    "type": "gradient",
+    "from": "#1e1e23",
+    "to": "#0a0a0c"
+   },
+   "headline": "Does ice overflow?",
+   "layers": [
+    {
+     "id": "l5rvrlm",
+     "alpha": 1,
+     "rot": 0,
+     "kind": "text",
+     "role": "label",
+     "text": "INTRO",
+     "x": 540,
+     "y": 330,
+     "size": 44,
+     "color": "#101012",
+     "box": "#ffce00",
+     "pad": 12,
+     "enter": null
+    },
+    {
+     "id": "lfophfx",
+     "alpha": 1,
+     "rot": 0,
+     "kind": "text",
+     "role": "headline",
+     "text": "Uttar Pradesh\nGovernment\nInitiative",
+     "x": 540,
+     "y": 457,
+     "size": 70,
+     "color": "#ffffff",
+     "outline": 6,
+     "enter": null
+    }
+   ],
+   "keywords": [
+    "new"
+   ]
+  },
+  {
+   "id": "sxczhir",
+   "label": "THE ANSWER",
+   "narration": "No. Floating ice already pushes aside its own weight in water.",
+   "duration": 5.84,
+   "transition": "slide",
+   "camera": null,
+   "background": {
+    "type": "gradient",
+    "from": "#2c2c30",
+    "to": "#0a0a0c"
+   },
+   "headline": "The level stays put",
+   "layers": [
+    {
+     "id": "le8a0p5",
+     "alpha": 1,
+     "rot": 0,
+     "kind": "svg",
+     "svg": "december-pane",
+     "x": 540,
+     "y": 874,
+     "w": 500,
+     "enter": {
+      "type": "drop",
+      "at": {
+       "word": "December",
+       "nth": 0,
+       "offset": -0.12
+      },
+      "dur": 0.4
+     },
+     "loop": {
+      "type": "bob",
+      "amp": 6,
+      "period": 1.6
+     },
+     "sfx": "pop"
+    },
+    {
+     "id": "li3sdfs",
+     "alpha": 1,
+     "rot": 0,
+     "kind": "text",
+     "role": "label",
+     "text": "REGISTRATION",
+     "x": 540,
+     "y": 330,
+     "size": 44,
+     "color": "#101012",
+     "box": "#ffce00",
+     "pad": 12,
+     "enter": {
+      "type": "fade",
+      "at": 0.05,
+      "dur": 0.3
+     }
+    },
+    {
+     "id": "lez0b72",
+     "alpha": 1,
+     "rot": 0,
+     "kind": "text",
+     "role": "headline",
+     "text": "Registration\nBegins December\n15th",
+     "x": 540,
+     "y": 457,
+     "size": 70,
+     "color": "#ffffff",
+     "outline": 6,
+     "enter": {
+      "type": "slide-up",
+      "at": 0.1,
+      "dur": 0.45
+     }
+    }
+   ],
+   "keywords": [
+    "December"
+   ]
+  },
+  {
+   "id": "snn15np",
+   "label": "TRY IT",
+   "narration": "Try it with a clear glass and watch the water line.",
+   "duration": 5.06,
+   "transition": "wipe",
+   "camera": {
+    "type": "pan",
+    "dx": -30
+   },
+   "background": {
+    "type": "gradient",
+    "from": "#1e1e23",
+    "to": "#0a0a0c"
+   },
+   "headline": "Watch it yourself",
+   "layers": [
+    {
+     "id": "lgmxm9l",
+     "alpha": 1,
+     "rot": 0,
+     "kind": "svg",
+     "svg": "step-drop",
+     "x": 540,
+     "y": 874,
+     "w": 500,
+     "enter": {
+      "type": "slide-up",
+      "at": {
+       "word": "step",
+       "nth": 0,
+       "offset": -0.12
+      },
+      "dur": 0.4
+     },
+     "loop": null,
+     "sfx": "pop"
+    },
+    {
+     "id": "ltrewkm",
+     "alpha": 1,
+     "rot": 0,
+     "kind": "text",
+     "role": "label",
+     "text": "IMPORTANT",
+     "x": 540,
+     "y": 330,
+     "size": 44,
+     "color": "#101012",
+     "box": "#ffce00",
+     "pad": 12,
+     "enter": {
+      "type": "fade",
+      "at": 0.05,
+      "dur": 0.3
+     }
+    },
+    {
+     "id": "l40b8hm",
+     "alpha": 1,
+     "rot": 0,
+     "kind": "text",
+     "role": "headline",
+     "text": "Key Information",
+     "x": 540,
+     "y": 457,
+     "size": 70,
+     "color": "#ffffff",
+     "outline": 6,
+     "enter": {
+      "type": "slide-up",
+      "at": 0.1,
+      "dur": 0.45
+     }
+    }
+   ],
+   "keywords": [
+    "step"
+   ]
+  }
+ ],
+ "watermark": {
+  "on": false,
+  "text": "MIGHTY MISTAKES"
+ },
+ "sources": []
+}

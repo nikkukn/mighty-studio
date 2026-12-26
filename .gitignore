@@ -1,0 +1,8 @@
+node_modules/
+vendor/
+dist/
+app/models/
+*.pyc
+__pycache__/
+.DS_Store
+.venv-parler/

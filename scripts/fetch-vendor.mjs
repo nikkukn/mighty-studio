@@ -64,7 +64,13 @@ async function ffmpeg() {
     const urls = [];
     try {
       const rels = JSON.parse(fs.readFileSync(await download('https://api.github.com/repos/BtbN/FFmpeg-Builds/releases?per_page=8', path.join(TMP, 'btbn.json')), 'utf8'));
-      for (const r of rels) { const as = (r.assets || []).find((x) => x.name === name || x.name.replace(/-\d{4}-\d\d-\d\d-\d\d-\d\d/, '') === name); if (as) urls.push(as.browser_download_url); }
+      // Any static GPL build for this system (not the "shared" DLL variant); names change over time, so match loosely.
+      const want = IS_WIN ? /win64-gpl(?!-shared)[^/]*\.zip$/ : ARCH === 'arm64' ? /linuxarm64-gpl(?!-shared)[^/]*\.tar\.xz$/ : /linux64-gpl(?!-shared)[^/]*\.tar\.xz$/;
+      for (const r of rels) {
+        const names = (r.assets || []).map((x) => x.name);
+        const as = (r.assets || []).filter((x) => want.test(x.name)).sort((x, y) => (x.name.includes('master') ? 1 : 0) - (y.name.includes('master') ? 1 : 0))[0];
+        if (as) urls.push(as.browser_download_url); else log(`release ${r.tag_name}: no match among ${names.length} files, e.g. ${names.slice(0, 4).join(', ')}`);
+      }
     } catch (e) { log('release list unavailable:', e.message); }
     urls.push(`https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/${name}`);
     let a = null;

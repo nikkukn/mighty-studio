@@ -94,7 +94,8 @@ async function python() {
     const t = await download(`https://github.com/astral-sh/python-build-standalone/releases/download/20241016/${encodeURIComponent(name)}`, path.join(TMP, name));
     const d = path.join(TMP, 'py'); untar(t, d);
     fs.rmSync(dir, { recursive: true, force: true });
-    fs.renameSync(path.join(d, 'python'), dir);
+    // Copy, not rename: the temp folder can be on another drive (Windows runners use C: and D:).
+    fs.cpSync(path.join(d, 'python'), dir, { recursive: true, verbatimSymlinks: true });
   }
   log('installing voice engines into the bundled Python');
   const r = spawnSync(py, ['-m', 'pip', 'install', '--no-warn-script-location', '--disable-pip-version-check', ...PY_PACKAGES], { stdio: 'inherit' });

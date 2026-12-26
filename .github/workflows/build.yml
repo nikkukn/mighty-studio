@@ -84,17 +84,37 @@ jobs:
             dist/*.AppImage
           if-no-files-found: error
 
+  # A release is made for a version tag (v1.2.3), or for a push to main whose commit message contains [release]
+  # (then the tag v<package.json version> is created). Releases start as drafts: publish them on GitHub.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]'))
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - name: Version
+        id: v
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else echo "tag=v$(curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/package.json" | jq -r .version)" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/download-artifact@v4
         with:
           path: installers
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Mighty Studio ${{ steps.v.outputs.tag }}
+          body: |
+            Free desktop app for making animated explainer videos and Shorts.
+
+            **Download for your computer:**
+            - Windows 10/11: `Mighty-Studio-…-windows-setup.exe`
+            - Mac with Apple chip (M1–M4): `Mighty-Studio-…-mac-arm64.dmg`
+            - Mac with Intel chip: `Mighty-Studio-…-mac-x64.dmg`
+            - Linux: `Mighty-Studio-…-linux-x86_64.AppImage`
+
+            First start: your computer asks once whether you trust the app (it is free and not registered with Apple or Microsoft). See "First start" in the README.
           files: installers/*
           draft: true
-          generate_release_notes: true

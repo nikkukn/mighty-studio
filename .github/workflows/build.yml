@@ -8,7 +8,6 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -38,7 +37,13 @@ jobs:
             dist: --linux --x64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout does not handle SHA-256 repositories yet; a plain clone does.
+      - name: Get the code
+        shell: bash
+        run: |
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://github.com/${GITHUB_REPOSITORY}" src
+          shopt -s dotglob && mv src/* . && rmdir src
+          git log -1 --oneline
 
       - uses: actions/setup-node@v4
         with:
